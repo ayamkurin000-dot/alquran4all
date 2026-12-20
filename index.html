@@ -2488,6 +2488,9 @@ html:not(#_):not(#_) #jdam::after{content:"";position:absolute;inset:2px;z-index
   function hm(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())}
   function hms(ms){var s=Math.max(0,Math.floor(ms/1000));return p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60)}
   var HR=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'], BL=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+  /* pasaran Jawa (siklus 5 hari): acuan 1 Jan 1970 = Kamis Wage; 17 Agu 1945 = Jumat Legi (terverifikasi) */
+  var PSR=['LEGI','PAHING','PON','WAGE','KLIWON'];
+  function pasaran(y,m,d){var n=Math.round(Date.UTC(y,m,d)/86400000);return PSR[(((n+3)%5)+5)%5]}
 
   /* ---- ALARM: notifikasi + suara. Subuh & Maghrib = adzan penuh; waktu lain = takbir. Ubah di MODE bila perlu. ---- */
   var MODE={SUBUH:'adzan',MAGHRIB:'adzan'}, KA='qk.adzan', KLAST='qk.adzan.last';
@@ -3218,7 +3221,7 @@ html:not(#_):not(#_) #jdam::after{content:"";position:absolute;inset:2px;z-index
     var t=cur.t, d=new Date(now), cd=nxt?nxt.t-now:0, t5=hariIni(now), nn=nxt?nxt.n:'\u2014', id='p'+pn+t;
     function ef(x,e){return x.length<=COL?e:'mq'}
     var Q=[]; function sl(i,tx,cls,dl,spd){Q.push([i,tx,cls,dl,spd])}
-    var judul='JADWAL SHOLAT WILAYAH '+kota()+', '+HR[d.getDay()]+', '+d.getDate()+' '+BLF[d.getMonth()]+' '+d.getFullYear();
+    var judul='JADWAL SHOLAT WILAYAH '+kota()+', '+HR[d.getDay()]+' '+pasaran(d.getFullYear(),d.getMonth(),d.getDate())+', '+d.getDate()+' '+BLF[d.getMonth()]+' '+d.getFullYear();
     if(t==='jadwal'){
       var l1='SUBUH '+t5[0]+' DZUHUR '+t5[1], l2='ASHAR '+t5[2]+' MAGHRIB '+t5[3], l3=NAMA[4]+' '+t5[4];
       sl(0,judul,'mq',0,7.5);
@@ -3227,7 +3230,7 @@ html:not(#_):not(#_) #jdam::after{content:"";position:absolute;inset:2px;z-index
       var cl=d.getSeconds()%2?' ':':', cdl=nn+' -'+hms(cd);
       setL(0,'WILAYAH '+kota()+' \u2022 METODE LFNU \u2022 '+(on?'ALARM ADZAN AKTIF':'KETUK LONCENG UNTUK ALARM'),'mq',0,id,7);
       setL(1,p2(d.getHours())+cl+p2(d.getMinutes())+cl+p2(d.getSeconds()),'',0,id);
-      setL(2,HR[d.getDay()]+', '+d.getDate()+' '+BL[d.getMonth()]+' '+d.getFullYear(),ef(HR[d.getDay()]+', 28 SEP 2026','id'),0,id);
+      setL(2,HR[d.getDay()]+' '+pasaran(d.getFullYear(),d.getMonth(),d.getDate())+', '+d.getDate()+' '+BL[d.getMonth()]+' '+d.getFullYear(),ef(HR[d.getDay()]+' KLIWON, 28 SEP 2026','id'),0,id);
       setL(3,cdl,cd<600000&&cdl.length<=COL?'bk':'',0,id);
     }else if(t==='run'){
       sl(0,'SUBUH '+t5[0]+' \u2605 DZUHUR '+t5[1]+' \u2605 ASHAR '+t5[2]+' \u2605 MAGHRIB '+t5[3]+' \u2605 '+NAMA[4]+' '+t5[4],'mq',0);
@@ -3533,7 +3536,7 @@ html:not(#_):not(#_) #jdam::after{content:"";position:absolute;inset:2px;z-index
       el('jdh2').textContent=(besok?'besok pagi, ':'')+'dalam '+durasi(Math.max(1,Math.ceil((nx.t-now)/MS)));
       var cari=(L.sumber==='bawaan'||!L.sumber)&&(sedang||ipBusy);
       el('jdh3').textContent='\ud83d\udccd '+(L.nama||'Lokasi perkiraan')+(cari?' \u00b7 mencari lokasi Anda\u2026':'');
-      el('jdtg1').textContent='Hari ini / '+HARI[H.dow];
+      el('jdtg1').textContent='Hari ini / '+HARI[H.dow]+' '+['Legi','Pahing','Pon','Wage','Kliwon'][((Math.round(Date.UTC(H.y,H.m,H.d)/86400000)+3)%5+5)%5];
       var hj=hijri(H.y,H.m,H.d);
       el('jdtg2').textContent=H.d+' '+BLN[H.m]+' '+H.y+(hj?' / '+hj:'');
       amalan(H);
